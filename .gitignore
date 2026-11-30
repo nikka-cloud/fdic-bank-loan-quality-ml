@@ -218,3 +218,50 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local IDE settings
+.idea/
+
+# Generated FDIC datasets
+/data/raw/*
+/data/processed/*
+
+# Optional directory placeholders
+!/data/raw/.gitkeep
+!/data/processed/.gitkeep
+
+# Local IDE settings
+.idea/
+
+# Generated FDIC datasets
+/data/raw/*
+/data/processed/*
+
+# Optional directory placeholders
+!/data/raw/.gitkeep
+!/data/processed/.gitkeep
+
+# Local IDE settings
+.idea/
+
+# Generated FDIC datasets
+/data/raw/*
+/data/processed/*
+
+# Optional directory placeholders
+!/data/raw/.gitkeep
+!/data/processed/.gitkeep
+
+
+
+
+# Coursework: local development files
+.idea/
+
+# Coursework: generated datasets
+/data/raw/*
+/data/processed/*
+
+# Allow optional folder placeholders
+!/data/raw/.gitkeep
+!/data/processed/.gitkeep
