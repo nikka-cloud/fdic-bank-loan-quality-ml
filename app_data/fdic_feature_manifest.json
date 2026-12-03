@@ -1,0 +1,28 @@
+{
+  "data_source": "FDIC BankFind Suite quarterly bank financials (2020\u20132025)",
+  "target": "target_next_nclnlsr",
+  "target_unit": "percentage points",
+  "split_rule": "train: target year <=2023; validation: 2024; test: 2025",
+  "feature_groups": {
+    "persistence": [
+      "NCLNLSR"
+    ],
+    "core": [
+      "NCLNLSR",
+      "log_assets",
+      "deposit_asset_ratio",
+      "lag_1_nclnlsr"
+    ],
+    "expanded": [
+      "NCLNLSR",
+      "log_assets",
+      "deposit_asset_ratio",
+      "lag_1_nclnlsr"
+    ]
+  },
+  "optional_columns_excluded": [],
+  "missingness_policy": "Fit median imputer only on training data inside model pipelines",
+  "scaling_policy": "Train-fitted standardization for linear models; trees need not be scaled",
+  "source_forecast_file": "fdic_forecasting_initial.parquet",
+  "expanded_join_used": false
+}

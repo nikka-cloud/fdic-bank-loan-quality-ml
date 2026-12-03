@@ -1,0 +1,37 @@
+/* Visual identity: independent banking research, not an FDIC-branded product. */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&display=swap');
+:root { --navy: #10253a; --teal:#007f7b; --gold:#c08a43; --muted:#5e7185; }
+.stApp { background: #F5F8FA; color: var(--navy); font-family: 'DM Sans', Arial, sans-serif; }
+[data-testid="stSidebar"] { background: #10253A; }
+[data-testid="stSidebar"] * { color: #EDF4F4 !important; }
+[data-testid="stSidebar"] [data-testid="stSidebarNav"] a:hover { background: #173B4F; }
+h1, h2, h3 { color: #10253A; letter-spacing: -.025em; }
+h1 { font-family: 'Libre Baskerville', Georgia, serif; font-size: clamp(2rem, 3vw, 2.8rem); }
+h2 { margin-top: 1.1rem; }
+p { line-height: 1.65; }
+.eyebrow { text-transform: uppercase; letter-spacing: .18em; font-weight: 700; font-size: .73rem; color: #007F7B; margin-bottom: 8px; }
+.lead { max-width: 850px; font-size: 1.08rem; color:#576B7D; line-height: 1.72; }
+.brand-mini { font-size: 1.85rem; font-family: 'Libre Baskerville', Georgia, serif; font-weight:700; letter-spacing:-.045em; color: #fff!important; }
+.brand-mini span { font-family: 'DM Sans', Arial, sans-serif; font-size: .82rem; font-weight: 600; color: #E8B86D!important; letter-spacing: .16em; }
+.hero { padding: 2.15rem 2.2rem; border-radius: 18px; background: linear-gradient(125deg,#10253A 0%,#173D51 62%,#0F6667 100%); color:#fff; margin:.6rem 0 1.4rem; }
+.hero .hero-overline { color:#C7DCDA; letter-spacing:.16em; font-size:.71rem; font-weight:700; }
+.hero h2 { font-family: 'Libre Baskerville',Georgia,serif; font-size:2.25rem; color:#fff; margin:.45rem 0 .7rem; line-height:1.3; }
+.hero p { color:#D4E4E5; line-height:1.6; max-width:670px; margin:0; }
+.pill-note { padding:.6rem .9rem; border-left:4px solid #007F7B; background:#E9F4F2; border-radius:6px; color:#174847; }
+[data-testid="stMetric"] { background: #fff; border: 1px solid #E3EAF0; border-radius:12px; padding:1rem 1rem .8rem; }
+[data-testid="stMetricValue"] { color:#10253A; font-weight:700; }
+[data-testid="stMetricLabel"] { color:#5E7185; }
+[data-testid="stVerticalBlockBorderWrapper"] { border-color:#E1E8EE; }
+.stButton>button[kind="primary"], .stFormSubmitButton>button[kind="primary"] { background:#007F7B; border-color:#007F7B; color:#fff; }
+a { color:#007F7B; }
+[data-testid="stAlert"] { border-radius:10px; }
+
+/* The custom Streamlit page links sit beneath the research brand. */
+.sidebar-brand { padding: .4rem .55rem 1.25rem; border-bottom: 1px solid rgba(236,245,245,.25); margin-bottom: .85rem; }
+.brand-main { font: 700 2.15rem 'Libre Baskerville', Georgia, serif; color: #fff; letter-spacing: -.045em; }
+.brand-accent { font: 700 .91rem 'DM Sans', Arial, sans-serif; color: #E8B86D; letter-spacing: .16em; }
+.brand-subtitle { font: 600 .72rem 'DM Sans', Arial, sans-serif; color: #B9C9D2; letter-spacing: .105em; margin-top:.42rem; }
+.sidebar-group { color: #AFC3CD !important; font-size: .74rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; margin: 1.15rem .65rem .3rem; }
+.sidebar-footnote { color: #B9C9D2 !important; font-size: .74rem; border-top: 1px solid rgba(236,245,245,.20); margin: 1.25rem .55rem 0; padding-top: 1rem; line-height: 1.6; }
+/* Preserve clear keyboard focus for sidebar links; avoid decorative emoji icons. */
+[data-testid="stSidebar"] a:focus-visible { outline: 2px solid #E8B86D; outline-offset: 2px; }

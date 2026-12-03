@@ -1,0 +1,24 @@
+[project]
+name = "fdic-bank-loan-quality-ml"
+version = "0.1.0"
+description = "Independent FDIC bank-quarter loan-quality forecasting and interactive evaluation"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "streamlit>=1.52,<2.0",
+    "pandas==3.1.1",
+    "numpy>=2.0,<3.0",
+    "pyarrow==26.0.1",
+    "scikit-learn==1.9.1",
+    "joblib>=1.5,<2.0",
+    "plotly>=6.4,<7.0",
+    "requests>=2.32,<3.0",
+    "matplotlib>=3.10,<4.0",
+    "nbformat>=5.10,<6.0",
+    "ipykernel>=6.29,<8.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[tool.uv]
+package = false

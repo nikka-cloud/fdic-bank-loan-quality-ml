@@ -1,0 +1,14 @@
+# For the existing Notebook 03 joblib model: preserve its scikit-learn version.
+# Mac training logs: Python 3.11.9, pandas 3.1.1, scikit-learn 1.9.1.
+streamlit>=1.52,<2.0
+pandas==3.1.1
+numpy>=2.0,<3.0
+pyarrow==26.0.1
+scikit-learn==1.9.1
+joblib>=1.5,<2.0
+plotly>=6.4,<7.0
+requests>=2.32,<3.0
+matplotlib>=3.10,<4.0
+nbformat>=5.10,<6.0
+ipykernel>=6.29,<8.0
+pytest>=8,<10

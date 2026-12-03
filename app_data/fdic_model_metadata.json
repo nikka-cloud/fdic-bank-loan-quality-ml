@@ -1,0 +1,44 @@
+{
+  "source": "FDIC quarterly BankFind financials, 2020\u20132025",
+  "target": "target_next_nclnlsr",
+  "target_unit": "percentage points",
+  "feature_columns": [
+    "NCLNLSR",
+    "log_assets",
+    "deposit_asset_ratio",
+    "lag_1_nclnlsr"
+  ],
+  "selected_feature_group": "core",
+  "best_ml_algorithm": "Random Forest",
+  "best_ml_parameters": {
+    "max_depth": 10,
+    "min_samples_leaf": 10,
+    "n_estimators": 100
+  },
+  "recommended_method_on_validation": "Persistence",
+  "persistence_won_validation": true,
+  "selected_using": "2024 validation MAE; RMSE as tie-breaker",
+  "model_refit_on": "Target quarters through 2024",
+  "final_test_on": "2025 target quarters (once, after selection)",
+  "validation_mae_best_ml": 0.23400949397882714,
+  "validation_mae_persistence": 0.21844659887632448,
+  "test_results": [
+    {
+      "method": "Persistence",
+      "MAE": 0.25748863695861673,
+      "RMSE": 0.691041709860521,
+      "R2": 0.7420244715093108
+    },
+    {
+      "method": "Best ML (chosen on 2024): Random Forest",
+      "MAE": 0.2715789096423559,
+      "RMSE": 0.6879026125460683,
+      "R2": 0.7443628860272524
+    }
+  ],
+  "data_manifest_name": "fdic_feature_manifest.json",
+  "python_version": "3.11.9",
+  "sklearn_version": "1.9.1",
+  "random_state": 42,
+  "output_domain": "Unbounded regression prediction; inspect values outside [0, 100]"
+}
