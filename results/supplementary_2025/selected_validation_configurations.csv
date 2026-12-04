@@ -1,0 +1,5 @@
+feature_group,algorithm,parameters,fit_seconds,MAE,RMSE,R2,MAE_gain_vs_persistence
+ratio_only,Persistence,{},0.0,0.21844659887632448,0.5599631522046602,0.7958695115465876,0.0
+core,Ridge,"{""alpha"": 0.1}",0.04,0.23407046332963508,0.5479782803173725,0.8045139975407681,-0.015623864453310599
+core,Random Forest,"{""max_depth"": 10, ""min_samples_leaf"": 10, ""n_estimators"": 100}",1.97,0.23400949397882714,0.5516512397399822,0.8018846287965136,-0.015562895102502666
+core,Histogram Gradient Boosting,"{""learning_rate"": 0.1, ""max_iter"": 150, ""max_leaf_nodes"": 15}",0.41,0.23924401417811278,0.5956515558789325,0.7690204470122066,-0.020797415301788302
