@@ -13,15 +13,25 @@ from ml_core import CORE_FEATURES, TARGET, make_pipeline, scores
 
 heading("Model studio", "04 / MODEL TRAINING",
         "Three distinct learning methods, one persistence benchmark, and transparent validation-based tuning.")
-st.info("**Research protocol:** historical targets through 2023 are for training; 2024 is for model selection; 2025 is reserved for the original, already-completed final evaluation.")
+st.info("**Research protocol:** historical targets through 2023 are for training; 2024 is for model selection; 2025 contains the original frozen and subsequent fixed-configuration evaluations. Interactive training below uses only historical fitting data and 2024 validation.")
+
+with st.expander("Why these three algorithms and a benchmark?"):
+    st.write("**Persistence:** a no-training reference supported by strong consecutive-quarter correlation; it cannot predict changes.")
+    st.write("**Ridge:** regularised linear regression stabilises coefficients but assumes additive linear relationships in the transformed features.")
+    st.write("**Random Forest:** averaged trees capture nonlinear interactions but may smooth rare extreme outcomes and extrapolate poorly.")
+    st.write("**Histogram Gradient Boosting:** sequential trees learn residual patterns; learning rate and tree complexity control flexibility, but raw predictions can be outside the ratio domain.")
+    st.caption("Selection uses validation MAE; training objectives are squared-error based by default, not MAE. RMSE and R² provide complementary evidence.")
 
 search = csv_data("fdic_validation_search.csv")
 if search is not None:
     section("Completed Notebook 03 search", "23 rows: one persistence reference and 22 ML candidate evaluations. Lower 2024 validation MAE is better.")
     top = search.sort_values("MAE").groupby(["algorithm", "feature_group"], as_index=False).first()
-    fig = px.bar(top, x="algorithm", y="MAE", color="feature_group", barmode="group",
+    top = top.assign(display_algorithm=top["algorithm"].replace({"Histogram Gradient Boosting":"Histogram Boosting"}), display_group=top["feature_group"].replace({"core":"Four core features", "ratio_only":"Current ratio only"}))
+    fig = px.bar(top, x="MAE", y="display_algorithm", color="display_group", orientation="h", barmode="group",
                  color_discrete_sequence=["#007F7B", "#C08A43", "#66778B"],
-                 labels={"MAE": "Validation MAE (percentage points)", "feature_group": "Feature group"})
+                 labels={"MAE": "Validation MAE (pp)", "display_group": "Feature set", "display_algorithm":"Method"})
+    fig.update_yaxes(title=None, automargin=True)
+    fig.update_layout(legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, title=None))
     chart(fig)
     selected = st.selectbox("Filter all experiment records", ["All algorithms"] + sorted(search["algorithm"].unique().tolist()))
     show = search if selected == "All algorithms" else search.loc[search["algorithm"].eq(selected)]

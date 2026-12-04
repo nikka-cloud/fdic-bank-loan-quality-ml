@@ -6,6 +6,7 @@ import streamlit as st
 
 from app_shared import heading, section, chart, parquet_data, test_observations, note_missing
 from ml_core import TARGET
+from ui_refinements import RANGE_MODES, display_limits, visible_plot_rows
 
 heading("Explore the bank-quarter panel", "02 / DATA EXPLORER",
         "Inspect loan-quality distributions, relationships and year-by-year changes before modelling.")
@@ -39,6 +40,7 @@ def reset_explorer_filters():
     st.session_state["lq_explorer_years"] = []
     st.session_state["lq_explorer_ratio"] = 0.0
     st.session_state["lq_explorer_cert"] = ""
+    st.session_state["lq_explorer_range"] = RANGE_MODES[0]
 
 
 with st.container(border=True):
@@ -80,28 +82,47 @@ m2.metric("Banks", f"{view['CERT'].nunique():,}")
 m3.metric("Current ratio · median", f"{view['NCLNLSR'].median():.3f}%")
 m4.metric("Next-quarter ratio · median", f"{view[TARGET].median():.3f}%")
 
+section("Explore distributions and relationships", "Choose the display range without changing the filtered dataset or its statistics.")
+mode = st.radio("Chart range", RANGE_MODES, horizontal=True, key="lq_explorer_range",
+                help="Adaptive covers filtered observations; focused zooms into ordinary ratios; full uses the available source range.")
+hist_max, scatter_max = display_limits(view, df, TARGET, mode)
+hist_rows, scatter_rows = visible_plot_rows(view, TARGET, hist_max, scatter_max)
 left, right = st.columns(2, gap="large")
 with left:
-    under = view.loc[view[TARGET].between(0, 10)]
-    section(
-        "Loan-quality distribution",
-        f"Showing {len(under):,} of {len(view):,} filtered outcomes between 0% and 10%. "
-        "Larger outcomes are not deleted from the dataset.",
-    )
-    fig = px.histogram(under, x=TARGET, nbins=55,
-                       labels={TARGET: "Actual next-quarter ratio (%)"},
-                       color_discrete_sequence=["#007F7B"])
-    chart(fig)
+    section("Loan-quality distribution", f"{len(hist_rows):,} of {len(view):,} filtered outcomes within 0–{hist_max:g}%. Counts outside this display are not removed from the data.")
+    if hist_rows.empty:
+        st.info("No outcomes in this display range. Select Adaptive or Full to see them.")
+    else:
+        fig = px.histogram(hist_rows, x=TARGET, nbins=55,
+                           labels={TARGET: "Actual next-quarter ratio (%)"},
+                           color_discrete_sequence=["#007F7B"])
+        fig.update_xaxes(range=[0, hist_max]); fig.update_yaxes(title="Observations")
+        chart(fig)
 with right:
-    section("Current vs following quarter", "The dashed diagonal means no change; both axes display 0–5% for clarity. Sampling and axis limits do not remove data.")
-    sample = view.sample(min(3000, len(view)), random_state=42)
-    fig = px.scatter(sample, x="NCLNLSR", y=TARGET, opacity=.25,
-                     labels={"NCLNLSR": "Current ratio (%)", TARGET: "Following quarter ratio (%)"},
-                     color_discrete_sequence=["#C08A43"])
-    fig.update_xaxes(range=[0, 5]); fig.update_yaxes(range=[0, 5])
-    fig.add_shape(type="line", x0=0, y0=0, x1=5, y1=5,
-                  line=dict(color="#10253A", width=1, dash="dash"))
-    chart(fig)
+    sample = scatter_rows.sample(min(3000, len(scatter_rows)), random_state=42)
+    section("Current vs following quarter", f"{len(scatter_rows):,} of {len(view):,} filtered pairs in the 0–{scatter_max:g}% window; {len(sample):,} plotted. Dashed line = no change.")
+    if sample.empty:
+        st.info("No pairs in this focused window. Select Adaptive or Full to reveal higher ratios.")
+    else:
+        fig = px.scatter(sample, x="NCLNLSR", y=TARGET, opacity=.32,
+                         labels={"NCLNLSR": "Current ratio (%)", TARGET: "Following quarter ratio (%)"},
+                         color_discrete_sequence=["#C08A43"])
+        fig.update_xaxes(range=[0, scatter_max]); fig.update_yaxes(range=[0, scatter_max])
+        fig.add_shape(type="line", x0=0, y0=0, x1=scatter_max, y1=scatter_max,
+                      line=dict(color="#10253A", width=1, dash="dash"))
+        chart(fig)
+
+# Descriptive association for the user's filtered view, not model selection evidence.
+with st.expander("Correlation of filtered financial variables"):
+    variables = [x for x in ("ASSET", "DEP", "NCLNLSR", TARGET) if x in view]
+    labels = {"ASSET":"Assets", "DEP":"Deposits", "NCLNLSR":"Current ratio", TARGET:"Next-quarter ratio"}
+    st.caption(f"Pearson correlation on {len(view):,} filtered records. Constant or insufficient values have undefined correlation. This is descriptive, not the training-only research correlation or evidence of causation.")
+    corr = view[variables].corr().rename(index=labels, columns=labels)
+    if corr.notna().any().any():
+        fig = px.imshow(corr, zmin=-1, zmax=1, color_continuous_scale="RdBu_r", text_auto=".3f", aspect="auto", labels={"color":"Pearson r"})
+        chart(fig, 350)
+    else:
+        st.info("Not enough variation to calculate correlation for this selection.")
 
 if "REPDTE" in view.columns:
     section(
@@ -126,10 +147,11 @@ if "REPDTE" in view.columns:
         id_vars="report_quarter", value_vars=["median_ratio", "mean_ratio"],
         var_name="summary", value_name="ratio"
     )
+    trend_long["summary"] = trend_long["summary"].map({"median_ratio":"Median", "mean_ratio":"Mean"})
     fig = px.line(
         trend_long, x="report_quarter", y="ratio", color="summary",
         category_orders={"report_quarter": full_quarters.astype(str).tolist()},
-        color_discrete_map={"median_ratio": "#007F7B", "mean_ratio": "#C08A43"},
+        color_discrete_map={"Median": "#007F7B", "Mean": "#C08A43"},
         labels={"report_quarter": "Origin reporting quarter", "ratio": "Following-quarter noncurrent ratio (%)"},
     )
     fig.update_traces(connectgaps=False)
@@ -138,8 +160,10 @@ if "REPDTE" in view.columns:
 with st.expander("View descriptive statistics and the filtered records (read-only)"):
     st.caption("Tables are view-only; select a cell to copy it. Filters above control what is displayed.")
     columns = [x for x in ("ASSET", "DEP", "NCLNLSR", TARGET) if x in view]
-    st.dataframe(view[columns].describe(percentiles=[.25, .5, .75, .95, .99]).T,
-                 width="stretch")
+    summary = view[columns].describe(percentiles=[.25, .5, .75, .95, .99]).T
+    summary["variance"] = view[columns].var()
+    st.dataframe(summary, width="stretch")
+    st.caption("Record preview: first 200 filtered rows; CSV download includes every filtered row.")
     st.dataframe(view.head(200), width="stretch", hide_index=True)
     st.download_button("Download filtered observations (CSV)",
                        view.to_csv(index=False).encode("utf-8"),
